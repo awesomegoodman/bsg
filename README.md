@@ -28,15 +28,15 @@ Open [localhost:3000](http://localhost:3000). Express listens on `127.0.0.1:8080
 ## Google configuration
 
 1. Enable **Google Sheets API** in a Google Cloud project. Create a service account and a private key. Share the target spreadsheet with its service-account email as **Editor**. Keep the key outside Git.
-2. Create a tab named `Visitors`, or set `GOOGLE_SHEET_TAB`. Leave it empty for automatic headers, or retain the previous application's exact A:K headers:
+2. Create a tab named `Visitors`, or set `GOOGLE_SHEET_TAB`. Leave it empty for automatic headers, or retain the previous application's A:K headers; the service adds the new consent header in column L on first access:
 
-   `Visit ID | First Name | Last Name | Phone Number | Email | Purpose of Visit | Sign-in Time | Sign-out Time | Sign-in Method | Sign-out Method | Visit Status`
+   `Visit ID | First Name | Last Name | Phone Number | Email | Purpose of Visit | Sign-in Time | Sign-out Time | Sign-in Method | Sign-out Method | Visit Status | Contact Consent`
 
 3. In `backend/.env`, set `GOOGLE_SHEET_ID`, `GOOGLE_SERVICE_ACCOUNT_EMAIL` and `GOOGLE_PRIVATE_KEY`. The ID is the segment after `/d/` in the spreadsheet URL. Encode key newlines as `\n` inside a quoted environment value. Never place service-account credentials in frontend variables.
 4. For reception access, create a Google OAuth **Web application** client, configure its consent screen/test users and add `http://localhost:3000/auth/google/callback` as an authorised redirect URI. Set `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`, `GOOGLE_OAUTH_CALLBACK_URL` and comma-separated `RECEPTIONIST_EMAILS`. Only verified, allowlisted Google emails gain access.
 5. Set `APP_BASE_URL` to the public frontend origin. The generated QR links to that origin. A phone cannot reach another machine's `localhost`; use a reachable HTTPS hostname when testing on a phone. Camera access requires HTTPS or localhost and browser permission.
 
-The service creates UTC ISO timestamps automatically and displays them in `TIME_ZONE` (default `Africa/Lagos`) using British English. It preserves historical purpose values, methods and VST references. New visits follow the design's four-field form. References contain cryptographic randomness to prevent guessing. Check-out requires the original reference and returns no personal data.
+The service creates UTC ISO timestamps automatically and displays them in `TIME_ZONE` (default `Africa/Lagos`) using British English. It preserves historical purpose values, methods and VST references. New check-ins require name, phone, email, visit reason and explicit contact consent; the selected reason is stored in `Purpose of Visit` and consent in the appended `Contact Consent` column. Old rows with no consent value remain blank and are not treated as consented. References contain cryptographic randomness to prevent guessing. Check-out requires the original reference and returns no personal data.
 
 ## Environment variables
 
@@ -62,7 +62,7 @@ Signed HttpOnly, Secure-in-production, SameSite cookies expire after eight hours
 
 ## Architecture and persistence limits
 
-- `frontend/src/app`: App Router pages and metadata. `components`: reusable brand, shell and controls. `features/visits`: forms, scanner, receipts and staff flow. `lib`: API client.
+- `frontend/src/app`: App Router pages and metadata, including the separate `/qr` display page. `components`: reusable brand, shell and controls. `features/visits`: forms, scanner, receipts and staff flow. `lib`: API client.
 - `backend/src/routes` → `controllers` → `services` → `repositories/visit-repository.ts`. The Google Sheets implementation owns row mapping, header checks, caching and row positions; `integrations` owns Google's transport and identity clients. Configuration and middleware are centralised.
 - `shared/src`: Zod schemas, provider-independent domain models and API contracts. Production consumers import compiled ESM, using the single root lockfile.
 

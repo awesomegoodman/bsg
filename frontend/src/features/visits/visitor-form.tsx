@@ -1,6 +1,10 @@
 'use client';
 import { useState, type FormEvent } from 'react';
-import { checkInSchema, type VisitReceipt } from '@diaspora/shared';
+import {
+  checkInSchema,
+  VISIT_REASONS,
+  type VisitReceipt,
+} from '@diaspora/shared';
 import { api, RequestError } from '@/lib/api';
 import { ErrorNotice, PrimaryButton } from '@/components/ui';
 
@@ -29,6 +33,8 @@ export function VisitorForm({
       lastName: data.get('lastName'),
       phone,
       email: String(data.get('email') ?? '').trim(),
+      purpose: data.get('purpose'),
+      contactConsent: data.get('contactConsent') === 'on',
     });
     setError('');
     setFields({});
@@ -151,7 +157,10 @@ export function VisitorForm({
         </div>
         <div>
           <label htmlFor="email">
-            Email Address<span className="sr-only"> (optional)</span>
+            Email Address
+            <span className="required" aria-hidden="true">
+              *
+            </span>
           </label>
           <input
             id="email"
@@ -160,6 +169,7 @@ export function VisitorForm({
             autoComplete="email"
             placeholder="Enter your email address"
             maxLength={120}
+            required
             aria-invalid={Boolean(fields.email)}
             aria-describedby={fields.email ? 'email-error' : undefined}
             disabled={pending}
@@ -170,6 +180,58 @@ export function VisitorForm({
             </p>
           )}
         </div>
+        <div className="sm:col-span-2">
+          <label htmlFor="purpose">
+            Reasons for visit
+            <span className="required" aria-hidden="true">
+              *
+            </span>
+          </label>
+          <select
+            id="purpose"
+            name="purpose"
+            defaultValue=""
+            required
+            disabled={pending}
+            aria-invalid={Boolean(fields.purpose)}
+            aria-describedby={fields.purpose ? 'purpose-error' : undefined}
+          >
+            <option value="" disabled>
+              Select a reason
+            </option>
+            {VISIT_REASONS.map((reason) => (
+              <option value={reason} key={reason}>
+                {reason}
+              </option>
+            ))}
+          </select>
+          {fields.purpose && (
+            <p className="field-error" id="purpose-error">
+              {fields.purpose}
+            </p>
+          )}
+        </div>
+      </div>
+      <div>
+        <label className="consent-label">
+          <input
+            type="checkbox"
+            name="contactConsent"
+            value="on"
+            required
+            disabled={pending}
+            aria-invalid={Boolean(fields.contactConsent)}
+            aria-describedby={
+              fields.contactConsent ? 'contactConsent-error' : undefined
+            }
+          />
+          <span>I consent to be contacted by Diaspora Insurance</span>
+        </label>
+        {fields.contactConsent && (
+          <p className="field-error" id="contactConsent-error">
+            {fields.contactConsent}
+          </p>
+        )}
       </div>
       {error && <ErrorNotice>{error}</ErrorNotice>}
       <PrimaryButton type="submit" pending={pending}>

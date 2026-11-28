@@ -20,7 +20,9 @@ describe('replaceable visit references', () => {
       firstName: 'Test',
       lastName: 'Visitor',
       phone: '+12025550101',
-      email: '',
+      email: 'test@example.com',
+      purpose: 'Insurance enquiry' as const,
+      contactConsent: true as const,
     };
     const first = await service.checkIn(input, 'Self-service');
     const second = await service.checkIn(
@@ -41,7 +43,9 @@ describe('replaceable visit references', () => {
       firstName: 'Test',
       lastName: 'Visitor',
       phone: '+12025550101',
-      email: '',
+      email: 'test@example.com',
+      purpose: 'Insurance enquiry' as const,
+      contactConsent: true as const,
     };
     await service.checkIn(input, 'Self-service');
     await expect(

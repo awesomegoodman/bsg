@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import { Check, Clock3, Copy } from 'lucide-react';
+import { Check, Clock3, Copy, Printer } from 'lucide-react';
 import type { VisitReceipt } from '@diaspora/shared';
 import { PrimaryButton } from '@/components/ui';
 
@@ -32,7 +32,7 @@ export function Receipt({
     year: 'numeric',
   }).format(date);
   return (
-    <section aria-labelledby="receipt-title">
+    <section className="printable-receipt" aria-labelledby="receipt-title">
       <h2 id="receipt-title" className="page-title" tabIndex={-1}>
         {checkoutTime ? 'You’re Checked Out!' : 'You’re Checked In!'}
       </h2>
@@ -75,7 +75,7 @@ export function Receipt({
                 {receipt.visitId}
               </p>
               <button
-                className="text-button mt-3"
+                className="text-button copy-reference mt-3"
                 onClick={async () => {
                   try {
                     await navigator.clipboard.writeText(receipt.visitId);
@@ -94,12 +94,21 @@ export function Receipt({
         <p className="mt-8 text-xs leading-5 text-muted">
           {checkoutTime
             ? 'Your departure has been recorded automatically.'
-            : 'Automatically recorded at check-in. Keep your confirmation reference to check out.'}
+            : 'Automatically recorded at check-in. No need to enter a time.'}
         </p>
       </div>
-      <PrimaryButton onClick={onDone} className="mt-6">
-        Done
-      </PrimaryButton>
+      <div className="print-actions mt-6 flex flex-col-reverse gap-3 sm:flex-row">
+        <button
+          className="secondary-button sm:flex-1"
+          onClick={() => window.print()}
+        >
+          <Printer size={16} aria-hidden="true" />
+          Print confirmation
+        </button>
+        <PrimaryButton onClick={onDone} className="sm:flex-1">
+          Done
+        </PrimaryButton>
+      </div>
       <p role="status" className="sr-only">
         {copied ? 'Confirmation reference copied.' : ''}
       </p>

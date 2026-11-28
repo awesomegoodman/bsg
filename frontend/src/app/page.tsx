@@ -7,11 +7,13 @@ export default function WelcomePage() {
       <div className="onboarding-inner">
         <Logo />
         <WelcomeCopy />
-        <nav className="segmented" aria-label="Start your visit">
-          <Link href="/check-in" className="selected">
+        <nav className="welcome-actions" aria-label="Start your visit">
+          <Link href="/check-in" className="welcome-check-in">
             Check In
           </Link>
-          <Link href="/check-out">Check Out</Link>
+          <Link href="/qr" className="welcome-qr-link">
+            Display QR code
+          </Link>
         </nav>
       </div>
       <div className="onboarding-rule" />

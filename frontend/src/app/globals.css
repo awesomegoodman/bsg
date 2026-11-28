@@ -120,6 +120,15 @@
   .onboarding .segmented {
     @apply mt-6;
   }
+  .welcome-actions {
+    @apply mt-8 flex flex-col items-center gap-4;
+  }
+  .welcome-check-in {
+    @apply flex min-h-[54px] w-[min(340px,80vw)] items-center justify-center rounded-xl border-4 border-white bg-brand px-8 text-sm font-semibold text-white transition-colors hover:bg-[#405337];
+  }
+  .welcome-qr-link {
+    @apply text-sm text-white/85 underline decoration-white/40 underline-offset-4 hover:decoration-white;
+  }
   .onboarding-rule {
     @apply absolute right-[5%] bottom-[9%] left-[5%] border-t border-white/15;
   }
@@ -155,6 +164,9 @@
   }
   .desk-navigation .segmented a {
     @apply max-sm:min-w-0 max-sm:flex-1;
+  }
+  .mode-pill {
+    @apply inline-flex min-h-8 items-center rounded-md bg-yellow px-5 text-xs font-medium text-brand;
   }
   .staff-link {
     @apply hidden min-h-10 items-center gap-2 text-sm text-[#56382e] hover:underline sm:flex;
@@ -221,6 +233,31 @@
   .visitor-form input {
     @apply min-h-11 w-full rounded-[9px] border border-[#e4e5e1] bg-white px-3 py-2.5 text-sm text-[#20231e] transition-shadow;
   }
+  .visitor-form select:not([name='country']) {
+    @apply min-h-11 w-full rounded-[9px] border border-[#e4e5e1] bg-white px-3 py-2.5 text-sm text-[#20231e];
+  }
+  .visitor-form select[aria-invalid='true'] {
+    @apply border-red-700;
+  }
+  .visitor-form .consent-label {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin: 0;
+    color: #20231e;
+    font-size: 12px;
+    line-height: 1.5;
+    cursor: pointer;
+  }
+  .visitor-form input[type='checkbox'] {
+    width: 16px;
+    height: 16px;
+    min-height: 16px;
+    flex: none;
+    margin-top: 1px;
+    padding: 0;
+    accent-color: #f8d342;
+  }
   .visitor-form input[aria-invalid='true'] {
     @apply border-red-700;
   }
@@ -264,6 +301,21 @@
   }
   .receipt-card {
     @apply rounded-[22px] bg-surface p-7 sm:p-8;
+  }
+  .secondary-button {
+    @apply flex min-h-[52px] items-center justify-center gap-2 rounded-full border border-brand px-6 py-3 text-sm font-medium text-brand transition-colors hover:bg-brand/5;
+  }
+  .qr-display {
+    @apply flex flex-col items-center text-center;
+  }
+  .qr-display-frame {
+    @apply mt-10 w-full max-w-[440px] rounded-[32px] bg-yellow p-5 sm:p-8;
+  }
+  .qr-display-frame img {
+    @apply mx-auto aspect-square w-full max-w-[360px] rounded-2xl border-[10px] border-[#ffcc02] bg-white object-contain;
+  }
+  .qr-check-in {
+    @apply mt-8 flex min-h-12 w-full max-w-[300px] items-center justify-center rounded-xl border-4 border-white bg-brand px-6 text-sm font-semibold text-white transition-colors hover:bg-[#405337];
   }
   .receipt-rule {
     @apply my-6 border-t border-[#e0e3d7];
@@ -326,6 +378,12 @@
     width: 68px;
     margin-bottom: 32px;
   }
+  .onboarding .welcome-actions {
+    @apply w-full items-start;
+  }
+  .onboarding .welcome-check-in {
+    @apply w-full max-w-[340px];
+  }
   .onboarding .welcome-copy h1 {
     max-width: 340px;
     font-size: 40px;
@@ -369,6 +427,54 @@
   }
   .page-title {
     font-size: 27px;
+  }
+}
+@media print {
+  @page {
+    margin: 16mm;
+  }
+  html,
+  body {
+    min-height: 0;
+    background: #fff;
+    color: #20231e;
+  }
+  body * {
+    visibility: hidden;
+  }
+  .printable-receipt,
+  .printable-receipt * {
+    visibility: visible;
+  }
+  .printable-receipt {
+    position: absolute;
+    top: 12mm;
+    left: 50%;
+    width: min(100%, 180mm);
+    transform: translateX(-50%);
+  }
+  .brand-panel,
+  .compact-header,
+  .desk-navigation,
+  .skip-link,
+  .print-actions,
+  .copy-reference {
+    display: none !important;
+  }
+  .desk-shell,
+  .desk-content {
+    display: block;
+    width: 100%;
+    max-width: none;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+  }
+  .receipt-card {
+    border: 1px solid #d4d8ca;
+    background: #fff;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
   }
 }
 @media (prefers-reduced-motion: reduce) {

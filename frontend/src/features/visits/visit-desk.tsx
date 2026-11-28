@@ -18,7 +18,6 @@ export function VisitDesk({ mode }: { mode: 'check-in' | 'check-out' }) {
   const [timeZone, setTimeZone] = useState('Africa/Lagos');
   const router = useRouter();
   const arrivedViaQr = useSearchParams().get('source') === 'qr';
-  const [showQr, setShowQr] = useState(false);
   useEffect(() => {
     void api<PublicConfig>('/api/config')
       .then((config) => setTimeZone(config.timeZone))
@@ -73,7 +72,7 @@ export function VisitDesk({ mode }: { mode: 'check-in' | 'check-out' }) {
                 ? 'Please provide your details to register your visit.'
                 : 'Enter your confirmation reference to complete your visit.'}
             </p>
-            {arrivedViaQr && (
+            {arrivedViaQr && mode === 'check-in' && (
               <div
                 role="status"
                 className="my-6 rounded-xl bg-surface p-4 text-sm"
@@ -84,23 +83,13 @@ export function VisitDesk({ mode }: { mode: 'check-in' | 'check-out' }) {
                     ? 'Enter your details below to check in. No need to scan again.'
                     : 'Enter your confirmation reference below to check out. No need to scan again.'}
                 </p>
-                <button
-                  type="button"
-                  className="text-button mt-3"
-                  onClick={() => setShowQr((value) => !value)}
-                >
-                  {showQr ? 'Hide QR code' : 'Show QR code'}
-                </button>
               </div>
             )}
-            {(!arrivedViaQr || showQr) && (
+            {mode === 'check-out' && !arrivedViaQr && (
               <>
                 <QrPanel mode={mode} onScan={handleScan} />
                 <div className="manual-divider">
-                  <span>
-                    or enter {mode === 'check-in' ? 'details' : 'reference'}{' '}
-                    manually
-                  </span>
+                  <span>or enter reference manually</span>
                 </div>
               </>
             )}

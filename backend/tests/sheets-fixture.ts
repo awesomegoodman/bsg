@@ -11,8 +11,12 @@ export class SheetsFixture implements SheetsClient {
     return this.rows.map((row) => [...row]);
   }
   async update(range: string, values: string[][]) {
-    if (range.endsWith('A1:K1')) {
+    if (range.endsWith('A1:L1')) {
       this.rows[0] = [...values[0]!];
+      return;
+    }
+    if (range.endsWith('L1:L1')) {
+      this.rows[0]![11] = values[0]![0]!;
       return;
     }
     const match = /!H(\d+):K\d+$/.exec(range);

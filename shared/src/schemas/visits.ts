@@ -5,6 +5,13 @@ const name = z
   .trim()
   .min(1, 'Enter your name.')
   .max(80, 'Use 80 characters or fewer.');
+export const VISIT_REASONS = [
+  'Business meeting',
+  'Insurance enquiry',
+  'Policy or claims support',
+  'Document submission',
+  'Other',
+] as const;
 export const checkInSchema = z
   .object({
     firstName: name,
@@ -22,10 +29,13 @@ export const checkInSchema = z
             'Enter a valid phone number including the country code.',
           ),
       ),
-    email: z
-      .union([z.email('Enter a valid email address.').max(120), z.literal('')])
-      .optional()
-      .default(''),
+    email: z.string().trim().max(120).email('Enter a valid email address.'),
+    purpose: z.enum(VISIT_REASONS, {
+      error: 'Select a reason for your visit.',
+    }),
+    contactConsent: z.literal(true, {
+      error: 'Please consent to being contacted by Diaspora Insurance.',
+    }),
   })
   .strict();
 

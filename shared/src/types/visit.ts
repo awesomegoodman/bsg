@@ -6,6 +6,7 @@ export interface Visit {
   phone: string;
   email: string;
   purpose: string;
+  contactConsent: boolean;
   signedInAt: string;
   signedOutAt: string;
   signInMethod: VisitMethod;

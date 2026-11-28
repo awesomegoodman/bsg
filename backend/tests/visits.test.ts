@@ -14,7 +14,9 @@ const visitor = {
   firstName: 'Amara',
   lastName: 'Okafor',
   phone: '+2348012345678',
-  email: '',
+  email: 'amara@example.com',
+  purpose: 'Insurance enquiry',
+  contactConsent: true,
 };
 let sheets: SheetsFixture;
 let app: ReturnType<typeof createApp>;
@@ -34,7 +36,8 @@ describe('visitor API through the real Sheets repository', () => {
     expect(result.body.visitId).toMatch(/^DI-[2-9A-HJ-NP-Z]{12}$/);
     expect(result.body).not.toHaveProperty('phone');
     expect(sheets.rows[0]).toEqual(HEADERS);
-    expect(sheets.rows[1]?.[5]).toBe('');
+    expect(sheets.rows[1]?.[5]).toBe('Insurance enquiry');
+    expect(sheets.rows[1]?.[11]).toBe('TRUE');
     expect(sheets.rows[1]?.[8]).toBe('Self-service');
     const out = await request(app)
       .post('/api/visits/check-out')
@@ -153,6 +156,51 @@ describe('visitor API through the real Sheets repository', () => {
     expect(sheets.rows[1]?.[5]).toBe('Existing purpose');
     expect(sheets.rows[1]?.[8]).toBe('Receptionist');
   });
+  it('adds the consent header to a compatible legacy sheet before new writes', async () => {
+    sheets.rows = [
+      HEADERS.slice(0, 11),
+      [
+        'VST-LEGACYREFERENCE',
+        'Test',
+        'Visitor',
+        '+12025550100',
+        '',
+        'Existing purpose',
+        '2026-11-25T09:00:00+01:00',
+        '',
+        'Receptionist',
+        '',
+        'Signed out',
+      ],
+    ];
+    await request(app).post('/api/visits/check-in').send(visitor).expect(201);
+    expect(sheets.rows[0]?.[11]).toBe('Contact Consent');
+    expect(sheets.rows[1]?.[11]).toBeUndefined();
+    expect(sheets.rows[2]?.[11]).toBe('TRUE');
+  });
+  it('does not overwrite unrelated values in the consent column during migration', async () => {
+    sheets.rows = [
+      HEADERS.slice(0, 11),
+      [
+        'VST-LEGACYREFERENCE',
+        'Test',
+        'Visitor',
+        '+12025550100',
+        '',
+        'Existing purpose',
+        '2026-11-25T09:00:00+01:00',
+        '',
+        'Receptionist',
+        '',
+        'Signed out',
+        'Important data',
+      ],
+    ];
+    const before = sheets.rows.map((row) => [...row]);
+    await request(app).post('/api/visits/check-in').send(visitor).expect(503);
+    expect(sheets.rows).toEqual(before);
+    expect(sheets.appendCalls).toBe(0);
+  });
   it('returns an explicit unavailable response when credentials are absent', async () => {
     const unconfigured = createApp(loadConfig({ NODE_ENV: 'test' }));
     const response = await request(unconfigured)
@@ -179,17 +227,26 @@ describe('visitor API through the real Sheets repository', () => {
 });
 
 describe('domain validation and configuration', () => {
-  it('trims names, normalises phones and accepts optional email', () => {
+  it('normalises names and phones and validates the required form fields', () => {
     expect(
       checkInSchema.parse({
         firstName: ' Amara ',
         lastName: 'Okafor',
         phone: '+234 (801) 234-5678',
+        email: 'amara@example.com',
+        purpose: 'Insurance enquiry',
+        contactConsent: true,
       }),
     ).toEqual(visitor);
     expect(checkInSchema.safeParse({ ...visitor, phone: '123' }).success).toBe(
       false,
     );
+    expect(
+      checkInSchema.safeParse({ ...visitor, contactConsent: false }).success,
+    ).toBe(false);
+    expect(
+      checkInSchema.safeParse({ ...visitor, purpose: 'Unknown' }).success,
+    ).toBe(false);
   });
   it('fails closed for unsafe production configuration', () => {
     expect(() => loadConfig({ NODE_ENV: 'production' })).toThrow(

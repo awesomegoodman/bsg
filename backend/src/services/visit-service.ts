@@ -43,7 +43,6 @@ export class VisitService {
       const visit: Visit = {
         ...data,
         id,
-        purpose: '',
         signedInAt: this.now().toISOString(),
         signedOutAt: '',
         signInMethod: method,

@@ -16,6 +16,7 @@ export const HEADERS = [
   'Sign-in Method',
   'Sign-out Method',
   'Visit Status',
+  'Contact Consent',
 ];
 const ALTERNATE_HEADERS = [
   'Visit ID',
@@ -29,7 +30,9 @@ const ALTERNATE_HEADERS = [
   'Sign In Method',
   'Sign Out Method',
   'Status',
+  'Contact Consent',
 ];
+const LEGACY_HEADER_COUNT = 11;
 const MAX_VISITS = 20000;
 export function toRow(visit: Visit): string[] {
   return [
@@ -44,6 +47,7 @@ export function toRow(visit: Visit): string[] {
     visit.signInMethod,
     visit.signOutMethod,
     visit.status,
+    visit.contactConsent ? 'TRUE' : 'FALSE',
   ];
 }
 
@@ -66,13 +70,13 @@ export class GoogleSheetsVisitRepository implements VisitRepository {
   private async rows(force = false): Promise<string[][]> {
     if (!force && this.cache && Date.now() - this.cache.at < 3000)
       return this.cache.rows;
-    const rows = await this.sheets.read(`${this.tab}!A1:K${MAX_VISITS + 2}`);
+    const rows = await this.sheets.read(`${this.tab}!A1:L${MAX_VISITS + 2}`);
     if (!rows.length) {
-      await this.sheets.update(`${this.tab}!A1:K1`, [HEADERS]);
+      await this.sheets.update(`${this.tab}!A1:L1`, [HEADERS]);
       rows.push(HEADERS);
     }
     if (
-      HEADERS.some(
+      HEADERS.slice(0, LEGACY_HEADER_COUNT).some(
         (header, index) =>
           rows[0]?.[index] !== header &&
           rows[0]?.[index] !== ALTERNATE_HEADERS[index],
@@ -83,6 +87,25 @@ export class GoogleSheetsVisitRepository implements VisitRepository {
         'SHEET_LAYOUT',
         'The visitor register needs attention. Please contact reception.',
       );
+    const consentHeader = rows[0]?.[LEGACY_HEADER_COUNT];
+    if (consentHeader && consentHeader !== HEADERS[LEGACY_HEADER_COUNT])
+      throw new AppError(
+        503,
+        'SHEET_LAYOUT',
+        'The visitor register needs attention. Please contact reception.',
+      );
+    if (!consentHeader) {
+      if (rows.slice(1).some((row) => row[LEGACY_HEADER_COUNT]))
+        throw new AppError(
+          503,
+          'SHEET_LAYOUT',
+          'The visitor register needs attention. Please contact reception.',
+        );
+      await this.sheets.update(`${this.tab}!L1:L1`, [
+        [HEADERS[LEGACY_HEADER_COUNT]!],
+      ]);
+      rows[0]![LEGACY_HEADER_COUNT] = HEADERS[LEGACY_HEADER_COUNT]!;
+    }
     if (rows.length > MAX_VISITS + 1)
       throw new AppError(
         503,
@@ -103,6 +126,7 @@ export class GoogleSheetsVisitRepository implements VisitRepository {
         phone: row[3] ?? '',
         email: row[4] ?? '',
         purpose: row[5] ?? '',
+        contactConsent: row[11] === 'TRUE',
         signedInAt: row[6] ?? '',
         signedOutAt: row[7] ?? '',
         signInMethod:
@@ -121,7 +145,7 @@ export class GoogleSheetsVisitRepository implements VisitRepository {
         'The visitor register needs archiving. Please contact reception.',
       );
     try {
-      await this.sheets.append(`${this.tab}!A:K`, [toRow(visit)]);
+      await this.sheets.append(`${this.tab}!A:L`, [toRow(visit)]);
     } catch (error) {
       this.cache = undefined;
       // An append may have succeeded despite a lost response. Reconcile, never replay.
