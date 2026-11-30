@@ -33,6 +33,9 @@ export function Receipt({
   }).format(date);
   return (
     <section className="printable-receipt" aria-labelledby="receipt-title">
+      <div className="success-symbol" aria-hidden="true">
+        <Check size={22} />
+      </div>
       <h2 id="receipt-title" className="page-title" tabIndex={-1}>
         {checkoutTime ? 'You’re Checked Out!' : 'You’re Checked In!'}
       </h2>
@@ -41,9 +44,6 @@ export function Receipt({
           ? 'Thank you for visiting Diaspora Insurance.'
           : 'Your visit has been successfully recorded.'}
       </p>
-      <div className="success-symbol" aria-hidden="true">
-        <Check size={22} />
-      </div>
       <div className="receipt-card">
         {receipt && (
           <>
