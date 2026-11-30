@@ -1,6 +1,5 @@
 'use client';
-import { useState } from 'react';
-import { Check, Clock3, Copy, Printer } from 'lucide-react';
+import { Check, Clock3, ChevronRight } from 'lucide-react';
 import type { VisitReceipt } from '@diaspora/shared';
 import { PrimaryButton } from '@/components/ui';
 
@@ -15,7 +14,6 @@ export function Receipt({
   timeZone: string;
   onDone: () => void;
 }) {
-  const [copied, setCopied] = useState(false);
   const date = new Date(checkoutTime ?? receipt!.signedInAt);
   const time = new Intl.DateTimeFormat('en-GB', {
     timeZone,
@@ -74,20 +72,6 @@ export function Receipt({
               <p className="reference-text mt-2 font-semibold">
                 {receipt.visitId}
               </p>
-              <button
-                className="text-button copy-reference mt-3"
-                onClick={async () => {
-                  try {
-                    await navigator.clipboard.writeText(receipt.visitId);
-                    setCopied(true);
-                  } catch {
-                    setCopied(false);
-                  }
-                }}
-              >
-                <Copy size={14} aria-hidden="true" />
-                {copied ? 'Copied' : 'Copy reference'}
-              </button>
             </div>
           )}
         </div>
@@ -98,20 +82,10 @@ export function Receipt({
         </p>
       </div>
       <div className="print-actions mt-6 flex flex-col-reverse gap-3 sm:flex-row">
-        <button
-          className="secondary-button sm:flex-1"
-          onClick={() => window.print()}
-        >
-          <Printer size={16} aria-hidden="true" />
-          Print confirmation
-        </button>
         <PrimaryButton onClick={onDone} className="sm:flex-1">
-          Done
+          Done <ChevronRight size={18} aria-hidden="true" />
         </PrimaryButton>
       </div>
-      <p role="status" className="sr-only">
-        {copied ? 'Confirmation reference copied.' : ''}
-      </p>
     </section>
   );
 }

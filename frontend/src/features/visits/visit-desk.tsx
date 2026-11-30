@@ -1,7 +1,6 @@
 'use client';
 import { useEffect, useState, useCallback } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import Link from 'next/link';
 import type { PublicConfig, VisitReceipt } from '@diaspora/shared';
 import { api } from '@/lib/api';
 import { DeskNavigation } from './desk-navigation';
@@ -113,11 +112,6 @@ export function VisitDesk({ mode }: { mode: 'check-in' | 'check-out' }) {
           </>
         )}
       </div>
-      <footer className="mt-8 text-sm text-[#56382e] sm:hidden">
-        <Link href="/staff" className="text-button">
-          Register a Visitor
-        </Link>
-      </footer>
     </>
   );
 }

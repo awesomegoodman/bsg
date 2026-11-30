@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Image from 'next/image';
 import { Logo, WelcomeCopy } from './brand';
 
 export function DeskShell({ children }: { children: React.ReactNode }) {
@@ -9,6 +10,14 @@ export function DeskShell({ children }: { children: React.ReactNode }) {
           <Logo />
         </Link>
         <WelcomeCopy />
+        <Image
+          src="/brand/connection.svg"
+          alt=""
+          width={460}
+          height={320}
+          className="connection-illustration"
+          aria-hidden="true"
+        />
         <div className="brand-rule" />
       </aside>
       <header className="compact-header pattern">

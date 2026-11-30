@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import { UserRound } from 'lucide-react';
 
 export function DeskNavigation({
   mode,
@@ -29,12 +28,6 @@ export function DeskNavigation({
             Check Out
           </Link>
         </div>
-      )}
-      {!staff && (
-        <Link href="/staff" className="staff-link">
-          <UserRound size={18} aria-hidden="true" />
-          Register a Visitor
-        </Link>
       )}
       {staff && (
         <Link

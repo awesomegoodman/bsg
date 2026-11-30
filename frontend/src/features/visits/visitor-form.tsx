@@ -5,6 +5,7 @@ import {
   VISIT_REASONS,
   type VisitReceipt,
 } from '@diaspora/shared';
+import { ChevronRight } from 'lucide-react';
 import { api, RequestError } from '@/lib/api';
 import { ErrorNotice, PrimaryButton } from '@/components/ui';
 
@@ -123,7 +124,7 @@ export function VisitorForm({
             <select
               name="country"
               aria-label="Country calling code"
-              defaultValue="+1"
+              defaultValue="+44"
               disabled={pending}
             >
               <option value="+1">🇺🇸 +1</option>
@@ -141,7 +142,7 @@ export function VisitorForm({
               type="tel"
               autoComplete="tel-national"
               inputMode="tel"
-              placeholder="(555) 000-0000"
+              placeholder="0000 000000"
               maxLength={30}
               required
               aria-invalid={Boolean(fields.phone)}
@@ -240,8 +241,9 @@ export function VisitorForm({
           : csrfToken
             ? 'Register Visitor'
             : 'Complete Check-In'}
+        {!pending && <ChevronRight size={18} aria-hidden="true" />}
       </PrimaryButton>
-      <p className="privacy-copy">
+      <p className="sr-only">
         Your details are used to administer your visit.{' '}
         <span>
           Required fields are marked <span aria-hidden="true">*</span>
