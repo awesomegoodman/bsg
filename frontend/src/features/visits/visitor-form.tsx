@@ -24,11 +24,23 @@ export function VisitorForm({
     if (pending) return;
     const form = event.currentTarget;
     const data = new FormData(form);
-    const rawPhone = String(data.get('phone') ?? '').trim();
-    const country = String(data.get('country'));
-    const phone = rawPhone.startsWith('+')
+    const rawPhone = String(data.get('phone') ?? '')
+      .trim()
+      .replace(/[\s()-]/g, '');
+
+    const phone = rawPhone.startsWith('+44')
       ? rawPhone
-      : country + (country === '+1' ? rawPhone : rawPhone.replace(/^0/, ''));
+      : `+44${rawPhone.replace(/^0/, '')}`;
+
+    if (!/^\+44[1-9]\d{9}$/.test(phone)) {
+      setError('');
+      setFields({
+        phone: 'Enter a valid UK phone number.',
+      });
+      form.querySelector<HTMLInputElement>('[name="phone"]')?.focus();
+      return;
+    }
+
     const result = checkInSchema.safeParse({
       firstName: data.get('firstName'),
       lastName: data.get('lastName'),
@@ -120,36 +132,19 @@ export function VisitorForm({
               *
             </span>
           </label>
-          <div className={`phone-control ${fields.phone ? 'invalid' : ''}`}>
-            <select
-              name="country"
-              aria-label="Country calling code"
-              defaultValue="+44"
-              disabled={pending}
-            >
-              <option value="+1">🇺🇸 +1</option>
-              <option value="+234">🇳🇬 +234</option>
-              <option value="+44">🇬🇧 +44</option>
-              <option value="+27">🇿🇦 +27</option>
-              <option value="+233">🇬🇭 +233</option>
-              <option value="+254">🇰🇪 +254</option>
-              <option value="+353">🇮🇪 +353</option>
-              <option value="+61">🇦🇺 +61</option>
-            </select>
-            <input
-              id="phone"
-              name="phone"
-              type="tel"
-              autoComplete="tel-national"
-              inputMode="tel"
-              placeholder="0000 000000"
-              maxLength={30}
-              required
-              aria-invalid={Boolean(fields.phone)}
-              aria-describedby={fields.phone ? 'phone-error' : undefined}
-              disabled={pending}
-            />
-          </div>
+          <input
+            id="phone"
+            name="phone"
+            type="tel"
+            autoComplete="tel"
+            inputMode="tel"
+            placeholder="(+444) 000-0000"
+            maxLength={16}
+            required
+            aria-invalid={Boolean(fields.phone)}
+            aria-describedby={fields.phone ? 'phone-error' : undefined}
+            disabled={pending}
+          />
           {fields.phone && (
             <p className="field-error" id="phone-error">
               {fields.phone}
