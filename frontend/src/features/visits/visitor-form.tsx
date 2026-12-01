@@ -1,5 +1,5 @@
 'use client';
-import { useState, type FormEvent } from 'react';
+import { ChangeEvent, useState, type FormEvent } from 'react';
 import {
   checkInSchema,
   VISIT_REASONS,
@@ -20,6 +20,8 @@ export function VisitorForm({
   const [error, setError] = useState('');
   const [pending, setPending] = useState(false);
   const [purpose, setPurpose] = useState('');
+  const [phone, setPhone] = useState('+44 ');
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (pending) return;
@@ -90,6 +92,31 @@ export function VisitorForm({
       setPending(false);
     }
   }
+
+  function handlePhoneChange(event: ChangeEvent<HTMLInputElement>) {
+    let digits = event.target.value.replace(/\D/g, '');
+
+    if (digits.startsWith('44')) {
+      digits = digits.slice(2);
+    }
+
+    digits = digits.replace(/^0/, '').slice(0, 10);
+
+    const formatted = [
+      '+44',
+      digits.slice(0, 4),
+      digits.slice(4, 10),
+    ]
+      .filter(Boolean)
+      .join(' ');
+
+    setPhone(digits ? formatted : '+44 ');
+
+    setFields((prev) => ({
+      ...prev,
+      phone: '',
+    }));
+  }
   return (
     <form
       onSubmit={submit}
@@ -140,8 +167,10 @@ export function VisitorForm({
             type="tel"
             autoComplete="tel"
             inputMode="tel"
-            placeholder="(+444) 000-0000"
-            maxLength={16}
+            placeholder="+44 7700 900123"
+            value={phone}
+            onChange={handlePhoneChange}
+            maxLength={15}
             required
             aria-invalid={Boolean(fields.phone)}
             aria-describedby={fields.phone ? 'phone-error' : undefined}
