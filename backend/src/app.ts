@@ -1,4 +1,6 @@
 import express from 'express';
+import { affiliateRouter } from './affiliates/controllers/router.js';
+import type { AffiliateRepository } from './affiliates/repositories/repository.js';
 import cookieSession from 'cookie-session';
 import helmet from 'helmet';
 import { rateLimit } from 'express-rate-limit';
@@ -21,6 +23,11 @@ export function createApp(
   config: Config,
   dependencies: {
     repository?: VisitRepository;
+    affiliateRepository?: AffiliateRepository;
+    affiliateIdentity?: Pick<
+      GoogleIdentity,
+      'authorisationUrl' | 'verifyIdentity'
+    >;
     identity?: IdentityProvider;
   } = {},
 ) {
@@ -47,6 +54,20 @@ export function createApp(
     }),
   );
   app.use(express.json({ limit: '16kb' }));
+  const affiliates = affiliateRouter(
+    config,
+    dependencies.affiliateRepository,
+    dependencies.affiliateIdentity,
+  );
+  app.use((req, res, next) => {
+    if (
+      req.path.startsWith('/api/affiliates/') ||
+      req.path.startsWith('/auth/affiliates/') ||
+      req.path.startsWith('/r/')
+    )
+      affiliates(req, res, next);
+    else next();
+  });
   app.use(
     cookieSession({
       name: 'diaspora_session',

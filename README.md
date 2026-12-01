@@ -100,3 +100,61 @@ Select `frontend` as the project Root Directory and enable access to source file
 ## Vercel backend build
 
 For the separate Express project, select `backend` as Root Directory, allow access to files outside it, include development dependencies during installation, and use `npm run build`. This command builds `shared` before compiling the backend. Set this project’s Node.js Version to **24.x** too; the Node 26 engine warnings in the supplied backend log are separate from the missing shared-build error. Configure production secrets only on the backend project. A successful build does not verify the Vercel runtime or resolve the documented cross-instance Sheets write-queue limitation.
+
+## Affiliate partnerships
+
+The affiliate portal is `/affiliates`; visitor routes and reception permissions remain separate. Dedicated modules live in `frontend/src/affiliates`, `backend/src/affiliates` and `shared/src/affiliates`. App Router pages remain thin entry points. Shared Zod contracts validate mutations; the Express composition root injects repositories and identity providers for testing.
+
+### Setup and access
+
+- Set `AFFILIATES_GOOGLE_SHEET_ID` to a **separate** spreadsheet shared with the existing service account as Editor. Create an empty `Events` tab. The service initialises and validates its headers: `Event ID | Kind | Payload | Actor | Time | Action`.
+- Add independent administrators to `AFFILIATES_ADMIN_EMAILS`. This has no automatic relationship to `RECEPTIONIST_EMAILS`. No administrator is granted automatically.
+- Register `${APP_BASE_URL}/auth/affiliates/google/callback` as an additional Google OAuth authorised redirect URI. The existing client/scopes are reused, and the reception callback is preserved.
+- Set `AFFILIATES_DESTINATION_ORIGINS` to comma-separated exact approved origins. The application's own origin is always permitted. External destinations require HTTPS; credentials in URLs are rejected.
+- `AFFILIATES_ATTRIBUTION_DAYS` defaults to 30 and limits the age of a recorded click eligible for a manually confirmed conversion. Change this to match the actual agreement.
+- Production mutations require `AFFILIATES_SINGLE_WRITER=true`, which is an operator declaration that exactly one persistent backend process is the only writer. Do not enable this on an unconstrained serverless or multi-instance deployment.
+
+Applicants use Google sign-in, submit their profile and wait for administrator approval. Approved affiliates can create multiple labelled links for active campaigns, copy/pause links, edit their profile, and inspect their own reports. Administrators can approve/suspend accounts, create/edit/schedule/archive campaigns, create links for approved affiliates, review clicks, confirm conversions and maintain explicit commission entries. Affiliate sessions use a separate `diaspora_affiliates` signed HttpOnly cookie; identity is bound to Google's stable subject identifier. Authorisation is checked on the server. Suspended accounts cannot create/reactivate links, and their public redirects stop working; they retain read access to their own historical records.
+
+### Attribution and commissions: deliberate boundaries
+
+`GET /r/:code` validates link, campaign schedule and affiliate status, records a click, then redirects temporarily with configured UTM values and `di_click`. Existing unrelated destination parameters are preserved; request parameters cannot override the destination. Redirect responses are not cacheable. A known valid destination still redirects if click persistence fails, but no unconfirmed click identifier is emitted. Resolution failures return an explicit unavailable response rather than guessing a destination.
+
+Clicks represent redirect requests, including repeat visitors and potentially previews/bots. No unique-visitor metric is claimed; IP addresses, user agents and tracking cookies are not collected. There is no implicit visitor-to-conversion matching or cross-device attribution. External destinations must retain `di_click` and supply an authoritative conversion source before an authenticated external ingestion adapter can be added. The current adapter is administrator confirmation of a unique external reference against an existing click; duplicate references cannot create another conversion.
+
+No commission rate, currency, insurer integration or payout provider is assumed. An administrator explicitly records a positive integer amount in **minor units**, a currency code and an agreement/reference note. Each conversion permits one commission entry. Entries move from pending to approved, then optionally to paid; reversal is also supported and every transition requires a note. “Paid” records an external payment reference: it does not transfer money. Currency balances must never be combined without conversion rules. Reporting dates use UTC; date filters affect clicks, conversions and commissions linked to filtered conversions. Responses default to 100 records per section/page (maximum 500); pagination preserves overall and per-link analytics totals. Campaign and date filters are supported.
+
+### Storage decisions and limits
+
+The storage-independent repository exposes exclusive domain work, reads and immutable event appends. The Sheets adapter stores one event per change, including actor/time/action and entity snapshot, and materialises the current state in linear time. This replaces multi-tab read–modify–write operations with one auditable append per mutation. The audit history lives in the spreadsheet; the portal displays current entity state. A conventional database can implement the repository contract later without spreadsheet logic entering controllers or UI.
+
+The journal is bounded to 30,000 events, uses a three-second process-local read cache and serialises local mutations. Link/campaign creation supports `Idempotency-Key`; conversion references and commission constraints prevent duplicate financial records within the supported single-writer model. Ambiguous appends reconcile by event ID instead of replaying the append. RAW input prevents formula execution. Do not edit, reorder or delete journal rows while the application runs. Archive with the writer stopped, preserving latest entity snapshots and an external audit backup; there is no automatic archival job.
+
+This is a low-volume initial implementation. Synchronous click persistence consumes Sheets quota and can delay redirects during outages. There is no durable queue, distributed lock, cross-instance uniqueness guarantee, fraud engine, automatic sales webhook or automated payout integration. Before increasing traffic, agree a throughput/retention target and a durable coordination strategy. Global rate limiting is currently process-local. Existing signed cookies cannot be centrally revoked, but affiliate status and configured admin access are rechecked per request; session expiry is eight hours. No banking data or Google tokens are stored in the journal.
+
+### API surface
+
+- `GET /auth/affiliates/google` and callback: independent OAuth.
+- `GET /api/affiliates/session`, `POST /api/affiliates/logout`.
+- `GET /api/affiliates/overview?page=1&limit=100&from=YYYY-MM-DD&to=YYYY-MM-DD`: permission-scoped paginated records and analytics.
+- `POST /api/affiliates/affiliates`: own application; `POST /api/affiliates/profile`: own profile update.
+- `PATCH /api/affiliates/affiliates/:id`: administrator status change.
+- `POST/PATCH /api/affiliates/campaigns[/:id]`: administrator campaign management.
+- `POST /api/affiliates/links`, `PATCH /api/affiliates/links/:id`: creation/status management with ownership enforcement.
+- `POST /api/affiliates/conversions`: administrator-confirmed source reference and click ID.
+- `POST /api/affiliates/commissions`, `PATCH /api/affiliates/commissions/:id`: explicit amount creation/status transition.
+- `GET /r/:code`: public redirect, proxied through Next to Express.
+
+Mutations require JSON, matching origin when supplied, and `X-CSRF-Token`. Ownership and administrator checks are independent of UI visibility. Existing error envelopes and HTTP status conventions are retained.
+
+### Helmet resolution fix
+
+Removed the declaration-file `paths` alias from `backend/tsconfig.json`. That alias is also consumed by `tsx`, redirecting a runtime package import to `index.d.mts`, which has no executable default export. Normal NodeNext resolution correctly pairs Helmet's `index.mjs` runtime with its adjacent ESM declarations. The locked Helmet 8.3.0 tarball includes both declarations and runtime files. Both source execution under Node 24.8.0 and the compiled backend build are checked without aliases or edits to node_modules. If another environment still reports missing types, use a clean root `npm ci` with the tracked lockfile and supported Node version rather than restoring the alias.
+
+### Verification
+
+`npm test` includes affiliate domain, real repository/transport-fixture and independent-session API checks alongside the visitor tests. Existing visitor fixtures were updated to use the current `Meeting` purpose rather than a removed option; visitor business rules were not broadened.
+
+`npm run test:affiliates:live -w backend` is an explicit opt-in check against the configured real affiliate spreadsheet. It uses an injected identity in an isolated test app, creates identifiable synthetic records, verifies referral redirects, UTM/click persistence, conversion deduplication, commission transitions and readback, then clears only its appended rows after checking pre-existing data. It does **not** claim to test real Google sign-in. Run it only while other affiliate writers are stopped; an unexpected concurrent change aborts cleanup for manual review.
+
+Local verification used the root `npm run dev` command with `FRONTEND_PORT=3001 APP_BASE_URL=http://localhost:3001` because port 3000 belonged to another application. Express listened on 127.0.0.1:8080. The real affiliate spreadsheet was created through the connected browser after service-account spreadsheet creation returned 403, then shared with the service account and configured only in ignored `backend/.env`. Real persistence tests passed and synthetic records were cleaned. The initial Google sign-in attempt returned `redirect_uri_mismatch`. Both local affiliate callbacks (ports 3000 and 3001) were then registered through the connected Google Cloud console, preserving existing reception callbacks. Real Google sign-in subsequently passed. A temporary process-only affiliate administrator grant for the selected Google test account was used to verify approval, campaign creation, link creation, redirects, conversion confirmation and commission approval/payment status in Chrome against real Sheets. It was removed after testing; no administrator grant was persisted. Mobile/tablet/desktop checks found and fixed dropdown overflow. Production affiliate callbacks and permanent administrator emails still need configuration. No payment was transferred.

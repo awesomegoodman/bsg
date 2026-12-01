@@ -8,7 +8,8 @@
     "build": "npm run build --workspace @diaspora/shared && tsc -p tsconfig.build.json",
     "start": "node dist/server.js",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:affiliates:live": "tsx tests/affiliates-live.ts"
   },
   "dependencies": {
     "@diaspora/shared": "2.0.0",

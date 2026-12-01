@@ -7,6 +7,7 @@ const config: NextConfig = {
   async rewrites() {
     const backend = networkConfig().backendUrl;
     return [
+      { source: '/r/:code', destination: `${backend}/r/:code` },
       { source: '/api/:path*', destination: `${backend}/api/:path*` },
       { source: '/auth/:path*', destination: `${backend}/auth/:path*` },
     ];

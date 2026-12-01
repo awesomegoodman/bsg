@@ -102,11 +102,7 @@ export function VisitorForm({
 
     digits = digits.replace(/^0/, '').slice(0, 10);
 
-    const formatted = [
-      '+44',
-      digits.slice(0, 4),
-      digits.slice(4, 10),
-    ]
+    const formatted = ['+44', digits.slice(0, 4), digits.slice(4, 10)]
       .filter(Boolean)
       .join(' ');
 
@@ -276,9 +272,7 @@ export function VisitorForm({
               disabled={pending}
               aria-invalid={Boolean(fields.purposeDetails)}
               aria-describedby={
-                fields.purposeDetails
-                  ? 'purposeDetails-error'
-                  : undefined
+                fields.purposeDetails ? 'purposeDetails-error' : undefined
               }
             />
 

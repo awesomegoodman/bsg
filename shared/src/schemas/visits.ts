@@ -5,10 +5,7 @@ const name = z
   .trim()
   .min(1, 'Enter your name.')
   .max(80, 'Use 80 characters or fewer.');
-export const VISIT_REASONS = [
-  'Meeting',
-  'Event'
-] as const;
+export const VISIT_REASONS = ['Meeting', 'Event'] as const;
 export const checkInSchema = z
   .object({
     firstName: name,

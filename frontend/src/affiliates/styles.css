@@ -1,0 +1,7 @@
+.affiliate-portal :is(form, label, select, input, textarea) {
+  min-width: 0;
+  max-width: 100%;
+}
+.affiliate-portal select {
+  width: 100%;
+}

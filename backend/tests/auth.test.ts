@@ -48,7 +48,7 @@ describe('staff sessions', () => {
       lastName: 'Okafor',
       phone: '+2348012345678',
       email: 'amara@example.com',
-      purpose: 'Insurance enquiry',
+      purpose: 'Meeting',
       contactConsent: true,
     };
     await agent.post('/api/staff/visits').send(visitor).expect(403);

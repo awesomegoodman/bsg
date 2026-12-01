@@ -33,6 +33,9 @@ export class GoogleIdentity implements IdentityProvider {
     });
   }
   async verify(code: string, verifier: string, nonce: string) {
+    return (await this.verifyIdentity(code, verifier, nonce)).email;
+  }
+  async verifyIdentity(code: string, verifier: string, nonce: string) {
     try {
       const { tokens } = await this.client.getToken({
         code,
@@ -45,12 +48,13 @@ export class GoogleIdentity implements IdentityProvider {
       });
       const payload = ticket.getPayload();
       if (
+        !payload?.sub ||
         !payload?.email_verified ||
         !payload.email ||
         (payload as unknown as { nonce?: string }).nonce !== nonce
       )
         throw new Error('Invalid identity');
-      return payload.email.toLowerCase();
+      return { email: payload.email.toLowerCase(), subject: payload.sub };
     } catch {
       throw new AppError(
         401,

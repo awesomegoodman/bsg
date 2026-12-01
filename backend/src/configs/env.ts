@@ -23,6 +23,16 @@ const schema = z.object({
         return false;
       }
     }, 'Invalid time zone'),
+  AFFILIATES_GOOGLE_SHEET_ID: z.string().default(''),
+  AFFILIATES_ADMIN_EMAILS: z.string().default(''),
+  AFFILIATES_DESTINATION_ORIGINS: z.string().default(''),
+  AFFILIATES_ATTRIBUTION_DAYS: z.coerce
+    .number()
+    .int()
+    .min(1)
+    .max(365)
+    .default(30),
+  AFFILIATES_SINGLE_WRITER: z.enum(['true', 'false']).default('false'),
   SESSION_KEYS: z.string().optional(),
   RECEPTIONIST_EMAILS: z.string().default(''),
   GOOGLE_SHEET_ID: z.string().default(''),

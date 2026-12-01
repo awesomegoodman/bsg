@@ -15,7 +15,7 @@ const visitor = {
   lastName: 'Okafor',
   phone: '+2348012345678',
   email: 'amara@example.com',
-  purpose: 'Insurance enquiry',
+  purpose: 'Meeting',
   contactConsent: true,
 };
 let sheets: SheetsFixture;
@@ -36,7 +36,7 @@ describe('visitor API through the real Sheets repository', () => {
     expect(result.body.visitId).toMatch(/^DI-[2-9A-HJ-NP-Z]{12}$/);
     expect(result.body).not.toHaveProperty('phone');
     expect(sheets.rows[0]).toEqual(HEADERS);
-    expect(sheets.rows[1]?.[5]).toBe('Insurance enquiry');
+    expect(sheets.rows[1]?.[5]).toBe('Meeting');
     expect(sheets.rows[1]?.[11]).toBe('TRUE');
     expect(sheets.rows[1]?.[8]).toBe('Self-service');
     const out = await request(app)
@@ -234,7 +234,7 @@ describe('domain validation and configuration', () => {
         lastName: 'Okafor',
         phone: '+234 (801) 234-5678',
         email: 'amara@example.com',
-        purpose: 'Insurance enquiry',
+        purpose: 'Meeting',
         contactConsent: true,
       }),
     ).toEqual(visitor);
