@@ -19,6 +19,7 @@ export function VisitorForm({
   const [fields, setFields] = useState<Record<string, string>>({});
   const [error, setError] = useState('');
   const [pending, setPending] = useState(false);
+  const [purpose, setPurpose] = useState('');
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (pending) return;
@@ -47,6 +48,7 @@ export function VisitorForm({
       phone,
       email: String(data.get('email') ?? '').trim(),
       purpose: data.get('purpose'),
+      purposeDetails: String(data.get('purposeDetails') ?? '').trim(),
       contactConsent: data.get('contactConsent') === 'on',
     });
     setError('');
@@ -178,15 +180,24 @@ export function VisitorForm({
         </div>
         <div className="sm:col-span-2">
           <label htmlFor="purpose">
-            Reasons for visit
+            Reason for visit
             <span className="required" aria-hidden="true">
               *
             </span>
           </label>
+
           <select
             id="purpose"
             name="purpose"
-            defaultValue=""
+            value={purpose}
+            onChange={(event) => {
+              setPurpose(event.target.value);
+              setFields((prev) => ({
+                ...prev,
+                purpose: '',
+                purposeDetails: '',
+              }));
+            }}
             required
             disabled={pending}
             aria-invalid={Boolean(fields.purpose)}
@@ -195,18 +206,60 @@ export function VisitorForm({
             <option value="" disabled>
               Select a reason
             </option>
+
             {VISIT_REASONS.map((reason) => (
               <option value={reason} key={reason}>
                 {reason}
               </option>
             ))}
           </select>
+
           {fields.purpose && (
             <p className="field-error" id="purpose-error">
               {fields.purpose}
             </p>
           )}
         </div>
+
+        {(purpose === 'Meeting' || purpose === 'Event') && (
+          <div className="sm:col-span-2">
+            <label htmlFor="purposeDetails">
+              {purpose === 'Meeting'
+                ? 'Who are you meeting?'
+                : 'What event are you attending?'}
+              <span className="required" aria-hidden="true">
+                *
+              </span>
+            </label>
+
+            <input
+              key={purpose}
+              id="purposeDetails"
+              name="purposeDetails"
+              type="text"
+              placeholder={
+                purpose === 'Meeting'
+                  ? 'Enter the name of the person'
+                  : 'Enter the name of the event'
+              }
+              maxLength={150}
+              required
+              disabled={pending}
+              aria-invalid={Boolean(fields.purposeDetails)}
+              aria-describedby={
+                fields.purposeDetails
+                  ? 'purposeDetails-error'
+                  : undefined
+              }
+            />
+
+            {fields.purposeDetails && (
+              <p className="field-error" id="purposeDetails-error">
+                {fields.purposeDetails}
+              </p>
+            )}
+          </div>
+        )}
       </div>
       <div>
         <label className="consent-label">

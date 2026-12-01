@@ -20,7 +20,7 @@ export function WelcomeCopy() {
       <h1>Welcome to Diaspora Insurance</h1>
       <div className="accent-line" />
       <p>
-        We’re glad to have you here. Please check in to help us make your visit
+        We are glad to have you here. Please check in to help us make your visit
         seamless.
       </p>
     </div>
