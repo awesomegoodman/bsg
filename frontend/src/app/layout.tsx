@@ -6,6 +6,7 @@ import '@fontsource/inter/700.css';
 import './globals.css';
 
 export const metadata: Metadata = {
+  icons: { icon: '/brand/logo.png', apple: '/brand/logo.png' },
   title: {
     default: 'The Welcome Desk | Diaspora Insurance',
     template: '%s | Diaspora Insurance',
