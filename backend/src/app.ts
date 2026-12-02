@@ -2,7 +2,7 @@ import express from 'express';
 import { affiliateRouter } from './affiliates/controllers/router.js';
 import type { AffiliateRepository } from './affiliates/repositories/repository.js';
 import cookieSession from 'cookie-session';
-import helmet from 'helmet';
+import helmetImport, { type HelmetOptions } from 'helmet';
 import { rateLimit } from 'express-rate-limit';
 import type { Config } from './configs/env.js';
 import type { VisitRepository } from './repositories/visit-repository.js';
@@ -18,6 +18,13 @@ import { AuthController } from './controllers/auth-controller.js';
 import { errorHandler } from './middlewares/errors.js';
 import { originProtection } from './middlewares/security.js';
 import { apiRoutes } from './routes/api.js';
+
+// Vercel's loader can resolve Helmet's CommonJS namespace instead of its ESM default.
+type HelmetFactory = (options?: HelmetOptions) => express.RequestHandler;
+const helmet: HelmetFactory =
+  typeof helmetImport === 'function'
+    ? helmetImport
+    : (helmetImport as unknown as { default: HelmetFactory }).default;
 
 export function createApp(
   config: Config,
