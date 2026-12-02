@@ -42,6 +42,9 @@ export class VisitService {
         );
       const visit: Visit = {
         ...data,
+        purpose: data.purposeDetails
+          ? `${data.purpose} — ${data.purposeDetails}`
+          : data.purpose,
         id,
         signedInAt: this.now().toISOString(),
         signedOutAt: '',

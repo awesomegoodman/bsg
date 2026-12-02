@@ -12,6 +12,15 @@ const schema = z.object({
     .default('development'),
   PORT: z.coerce.number().int().min(1).max(65535).default(DEFAULT_BACKEND_PORT),
   APP_BASE_URL: z.url().default(`http://localhost:${DEFAULT_FRONTEND_PORT}`),
+  VISITOR_CHECK_IN_URL: z
+    .url()
+    .refine((value) => {
+      const url = new URL(value);
+      return (
+        url.protocol === 'https:' && !url.username && !url.password && !url.hash
+      );
+    }, 'Use a permanent HTTPS check-in URL.')
+    .optional(),
   TIME_ZONE: z
     .string()
     .default('Africa/Lagos')

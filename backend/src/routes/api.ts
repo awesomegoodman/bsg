@@ -21,6 +21,44 @@ export function apiRoutes(
       staffSignInAvailable: config.oauthConfigured,
     });
   });
+  api.get('/qr/visitor-check-in', async (req, res) => {
+    if (!config.VISITOR_CHECK_IN_URL)
+      throw new AppError(
+        503,
+        'QR_NOT_CONFIGURED',
+        'The permanent visitor check-in URL is not configured.',
+      );
+    const format = req.query.format ?? 'svg';
+    if (format !== 'svg' && format !== 'png')
+      throw new AppError(400, 'INVALID_FORMAT', 'Choose svg or png.');
+    // Fixed options make the module pattern deterministic for this permanent URL.
+    const options = {
+      margin: 4,
+      errorCorrectionLevel: 'M' as const,
+      maskPattern: 0 as const,
+      width: 2400,
+      color: { dark: '#000000', light: '#ffffff' },
+    };
+    res.set('Cache-Control', 'public, max-age=3600');
+    res.set(
+      'Content-Disposition',
+      `inline; filename="diaspora-visitor-check-in.${format}"`,
+    );
+    if (format === 'png')
+      res.type('image/png').send(
+        await QRCode.toBuffer(config.VISITOR_CHECK_IN_URL, {
+          ...options,
+          type: 'png',
+        }),
+      );
+    else
+      res.type('image/svg+xml').send(
+        await QRCode.toString(config.VISITOR_CHECK_IN_URL, {
+          ...options,
+          type: 'svg',
+        }),
+      );
+  });
   api.get('/qr', async (req, res) => {
     const mode = req.query.mode ?? 'check-in';
     if (mode !== 'check-in' && mode !== 'check-out')

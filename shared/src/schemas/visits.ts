@@ -27,6 +27,12 @@ export const checkInSchema = z
     purpose: z.enum(VISIT_REASONS, {
       error: 'Select a reason for your visit.',
     }),
+    purposeDetails: z
+      .string()
+      .trim()
+      .min(1, 'Enter the person or event name.')
+      .max(150)
+      .optional(),
     contactConsent: z.literal(true, {
       error: 'Please consent to being contacted by Diaspora Insurance.',
     }),

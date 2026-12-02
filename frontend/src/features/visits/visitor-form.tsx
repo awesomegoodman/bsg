@@ -63,6 +63,8 @@ export function VisitorForm({
         ]),
       );
       setFields(nextFields);
+      if (result.error.issues.some((issue) => issue.path.length === 0))
+        setError('Please check the form details and try again.');
       (
         form.querySelector(
           `[name="${Object.keys(nextFields)[0]}"]`,

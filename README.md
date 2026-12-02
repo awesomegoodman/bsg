@@ -147,14 +147,19 @@ This is a low-volume initial implementation. Synchronous click persistence consu
 
 Mutations require JSON, matching origin when supplied, and `X-CSRF-Token`. Ownership and administrator checks are independent of UI visibility. Existing error envelopes and HTTP status conventions are retained.
 
-### Helmet resolution fix
-
-Removed the declaration-file `paths` alias from `backend/tsconfig.json`. That alias is also consumed by `tsx`, redirecting a runtime package import to `index.d.mts`, which has no executable default export. Normal NodeNext resolution correctly pairs Helmet's `index.mjs` runtime with its adjacent ESM declarations. The locked Helmet 8.3.0 tarball includes both declarations and runtime files. Both source execution under Node 24.8.0 and the compiled backend build are checked without aliases or edits to node_modules. If another environment still reports missing types, use a clean root `npm ci` with the tracked lockfile and supported Node version rather than restoring the alias.
-
 ### Verification
 
 `npm test` includes affiliate domain, real repository/transport-fixture and independent-session API checks alongside the visitor tests. Existing visitor fixtures were updated to use the current `Meeting` purpose rather than a removed option; visitor business rules were not broadened.
 
 `npm run test:affiliates:live -w backend` is an explicit opt-in check against the configured real affiliate spreadsheet. It uses an injected identity in an isolated test app, creates identifiable synthetic records, verifies referral redirects, UTM/click persistence, conversion deduplication, commission transitions and readback, then clears only its appended rows after checking pre-existing data. It does **not** claim to test real Google sign-in. Run it only while other affiliate writers are stopped; an unexpected concurrent change aborts cleanup for manual review.
 
-Local verification used the root `npm run dev` command with `FRONTEND_PORT=3001 APP_BASE_URL=http://localhost:3001` because port 3000 belonged to another application. Express listened on 127.0.0.1:8080. The real affiliate spreadsheet was created through the connected browser after service-account spreadsheet creation returned 403, then shared with the service account and configured only in ignored `backend/.env`. Real persistence tests passed and synthetic records were cleaned. The initial Google sign-in attempt returned `redirect_uri_mismatch`. Both local affiliate callbacks (ports 3000 and 3001) were then registered through the connected Google Cloud console, preserving existing reception callbacks. Real Google sign-in subsequently passed. A temporary process-only affiliate administrator grant for the selected Google test account was used to verify approval, campaign creation, link creation, redirects, conversion confirmation and commission approval/payment status in Chrome against real Sheets. It was removed after testing; no administrator grant was persisted. Mobile/tablet/desktop checks found and fixed dropdown overflow. Production affiliate callbacks and permanent administrator emails still need configuration. No payment was transferred.
+## Permanent visitor print QR
+
+The existing public `/api/qr?mode=check-in` endpoint remains available for the configured application origin. For permanent printed material, set `VISITOR_CHECK_IN_URL=https://diaspora-insurance.vercel.app/check-in?source=qr` on the backend and use:
+
+- `/api/qr/visitor-check-in` (SVG, scalable for print)
+- `/api/qr/visitor-check-in?format=png` (2400 × 2400 pixels)
+
+Both are public and use the existing qrcode library, fixed mask/error-correction settings, black modules and a four-module white quiet zone. There are no tokens, timestamps, external QR services or expiring redirects. With the same destination and locked encoder version, repeated requests/deployments produce identical images. Keep the destination unchanged after printing and keep that production route available; printing cannot guarantee future domain ownership/availability. Preserve the lockfile and review image consistency before encoder upgrades. The print endpoint returns 503 rather than generating a localhost code when its permanent URL is unset.
+
+The visitor form's meeting/event detail is accepted by the shared validator and stored with the selected reason in the existing Purpose column. Older API clients that omit this optional field remain compatible; a supplied blank detail is rejected.
